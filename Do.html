@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mine</title>
+  <style>
+    :root{
+      --bg1: #ff9a9e;
+      --bg2: #fecfef;
+      --card: rgba(255,255,255,0.86);
+      --accent: #ff3b6b;
+      --accent-2: #ff7aa3;
+      --text: #2b1a1a;
+      --green-tint: #2ecc71;
+      --green-accent: rgba(46,204,113,0.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      padding:24px;
+      transition:background .45s ease;
+    }
+
+    /* Card */
+    .card{
+      width:min(760px,96vw);
+      border-radius:20px;
+      padding:28px;
+      background:var(--card);
+      box-shadow:0 12px 36px rgba(0,0,0,0.12);
+      position:relative;
+      overflow:visible;
+      transform:translateY(0);
+      transition: transform .36s cubic-bezier(.2,.9,.3,1), box-shadow .36s ease, background .36s ease;
+      will-change: transform, box-shadow;
+    }
+    .card:hover{
+      transform: translateY(-6px);
+      box-shadow:0 24px 48px rgba(0,0,0,0.16);
+    }
+
+    h1{margin:0 0 8px;font-size:clamp(20px,3.4vw,30px);color:var(--text)}
+    p.lead{margin:0 0 18px;color:rgba(43,26,26,0.9)}
+
+    /* Reveal button (checkbox hack) */
+    input[type="checkbox"]{display:none}
+    label.reveal{
+      display:inline-block;
+      padding:10px 16px;border-radius:12px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white;font-weight:600;text-decoration:none;
+      cursor:pointer;box-shadow:0 8px 22px rgba(255,59,107,0.14);
+      transition: transform .12s ease, box-shadow .18s ease, filter .18s ease;
+      user-select:none;
+    }
+    label.reveal:active{transform:translateY(1px)}
+    label.reveal:hover{
+      transform: translateY(-2px) scale(1.01);
+      box-shadow:0 14px 30px rgba(255,59,107,0.16);
+      filter:brightness(1.02);
+    }
+
+    /* Poem container hidden until checked */
+    .poem{
+      margin-top:18px;
+      overflow:hidden;
+      max-height:0;
+      opacity:0;
+      transform:translateY(6px);
+      transition: max-height .6s cubic-bezier(.2,.9,.3,1), opacity .45s ease .06s, transform .45s cubic-bezier(.2,.9,.3,1);
+      color:var(--text);
+      border-radius:12px;padding:0 6px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
+    }
+
+    /* when checked show poem */
+    input[type="checkbox"]:checked ~ .poem{
+      max-height:560px;
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    /* Typewriter lines (pure CSS) */
+    .line{
+      display:block;
+      font-family: "Courier New", monospace;
+      font-size:16px;
+      white-space:nowrap;
+      overflow:hidden;
+      border-right: .12em solid rgba(43,26,26,0.6);
+      width:0;
+      animation: typing 1.8s steps(28,end) forwards, blink .8s step-end infinite;
+      margin:8px 0;
+      transition: opacity .35s ease, transform .35s ease;
+      will-change: width;
+    }
+    /* staged delays */
+    .line.l1{animation-delay:.2s, .2s}
+    .line.l2{animation-delay:2.1s, .2s}
+    .line.l3{animation-delay:4.3s, .2s}
+    .line.l4{animation-delay:6.0s, .2s}
+
+    /* Only animate typing when poem is shown */
+    input[type="checkbox"] ~ .poem .line{
+      animation-play-state: paused;
+      width:0;
+    }
+    input[type="checkbox"]:checked ~ .poem .line{
+      animation-play-state: running;
+    }
+
+    @keyframes typing {
+      from { width: 0 }
+      to   { width: 100% }
+    }
+    @keyframes blink{
+      50% { border-color: transparent }
+    }
+
+    /* Floating hearts (hardcoded spans) */
+    .hearts{ position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:0 }
+    .heart{
+      position:absolute; font-size:22px; opacity:0.9; transform-origin:center;
+      /* hearts float immediately (running by default) */
+      animation: float linear infinite, beat .9s infinite ease-in-out, sway 3.6s ease-in-out infinite;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 8px 18px rgba(46,204,113,0.08));
+      transition: transform .28s ease, opacity .28s ease, filter .28s ease;
+      color: #ff3b6b;
+      text-shadow:
+        0 6px 16px rgba(46,204,113,0.08),
+        0 2px 6px rgba(255,59,107,0.12);
+    }
+
+    /* subtle rotation/tilt for natural float */
+    @keyframes float{
+      from{ transform: translateY(0) scale(1) rotate(0deg) }
+      to  { transform: translateY(-110vh) scale(1.06) rotate(18deg) }
+    }
+    @keyframes beat{
+      0%{ transform: scale(1) }
+      50%{ transform: scale(1.12) }
+      100%{ transform: scale(1) }
+    }
+    @keyframes sway{
+      0% { transform: translateX(0) }
+      50% { transform: translateX(8px) }
+      100% { transform: translateX(0) }
+    }
+
+    /* give each heart a gentle entrance & green tint when poem is revealed */
+    input[type="checkbox"]:checked ~ .hearts .heart{
+      opacity:1;
+      transition-delay:.12s;
+      text-shadow:
+        0 10px 28px rgba(46,204,113,0.10),
+        0 2px 8px rgba(255,59,107,0.08);
+      /* small speed-up on reveal to feel lively */
+      animation-duration: calc(var(--anim-d, 10s) * 0.9);
+    }
+
+    /* individual tweaks for hearts — durations/delays are still applied inline, but we set defaults here */
+    .heart:nth-child(1){ transform:translateY(0) rotate(-6deg); animation-duration:10s; animation-delay:0s; color: #ec6a86; }
+    .heart:nth-child(2){ transform:translateY(0) rotate(4deg);  animation-duration:12s; animation-delay:1s; color: #ff6b7a; font-size:30px; }
+    .heart:nth-child(3){ transform:translateY(0) rotate(-3deg); animation-duration:9s;  animation-delay:.6s; color: #ff7a9a; }
+    .heart:nth-child(4){ transform:translateY(0) rotate(8deg);  animation-duration:14s; animation-delay:1.6s; color: #2ecc71; font-size:36px; filter: drop-shadow(0 10px 22px rgba(46,204,113,0.14)); }
+    .heart:nth-child(5){ transform:translateY(0) rotate(-2deg); animation-duration:11s; animation-delay:.3s; color: #b2f5d0; }
+    .heart:nth-child(6){ transform:translateY(0) rotate(6deg);  animation-duration:13s; animation-delay:.9s; color: #ffb0c9; }
+
+    /* extra gentle wobble on hover (card hover affects hearts) */
+    .card:hover .heart{ transform: translateY(-6px) rotate(0deg) scale(1.02); }
+
+    /* footer */
+    .meta{margin-top:14px;font-size:13px;opacity:0.75}
+
+    /* small responsive tweaks */
+    @media (max-width:420px){
+      .card{padding:18px;border-radius:16px}
+      .line{font-size:15px}
+      label.reveal{padding:9px 12px}
+    }
+
+    /* respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce){
+      .card, label.reveal, .poem, .line, .heart { transition: none !important; animation: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-label="A romantic card">
+    <h1>For <span class="name">Your Love</span> 💖</h1>
+    <p class="lead">A tiny note, press the pink button to let the heart speak.</p>
+
+    <!-- Pure CSS reveal button -->
+    <input id="reveal" type="checkbox" />
+    <label for="reveal" class="reveal">Reveal the note😉</label>
+
+    <!-- Poem (typewriter effect via CSS). Edit the text below. -->
+    <div class="poem" aria-hidden="false">
+      <span class="line l1">Hey <strong class="name">My Haven</strong>, My safe place.</span>
+      <span class="line l2">I'm happy, the thought of you <br>causes butterfly in my belly.</span>
+      <span class="line l3">I bless the day we met. <br> Enjoy your day. <br><strong>I LOVE YOU🫂❤</strong>MUAH💋</span>
+      <span class="line l4">— <em class="from">Chula</em></span>
+    </div>
+
+    <div class="hearts" aria-hidden="true">
+      <span class="heart" style="left:6%; bottom:10px; font-size:22px; animation-duration:10s; animation-delay:0s">❤</span>
+      <span class="heart" style="left:18%; bottom:6px; font-size:30px; animation-duration:12s; animation-delay:1s; opacity:.9">❤</span>
+      <span class="heart" style="left:32%; bottom:-20px; font-size:18px; animation-duration:9s; animation-delay:.6s; opacity:.8">❤</span>
+      <span class="heart" style="left:50%; bottom:-18px; font-size:36px; animation-duration:14s; animation-delay:1.6s; opacity:.95">❤</span>
+      <span class="heart" style="left:68%; bottom:2px; font-size:24px; animation-duration:11s; animation-delay:.3s; opacity:.85">❤</span>
+      <span class="heart" style="left:84%; bottom:-12px; font-size:20px; animation-duration:13s; animation-delay:.9s; opacity:.8">❤</span>
+    </div>
+  </div>
+</body>
+</html>
